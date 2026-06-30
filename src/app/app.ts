@@ -22,6 +22,7 @@ export class AppComponent {
   ingredientIndexOpen = signal(false);
   selectedIngredients = signal<string[]>([]);
   fridgeMode = signal(false);
+  fridgeMissingLimit = signal(0);
   alwaysExcluded = signal<string[]>([]);
 
   toggleFilter(id: string): void {

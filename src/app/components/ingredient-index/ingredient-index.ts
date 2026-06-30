@@ -17,18 +17,30 @@ export class IngredientIndexComponent {
   clearSelection = output<void>();
   close = output<void>();
   fridgeModeChange = output<boolean>();
+  fridgeMissingLimitChange = output<number>();
   alwaysExcludedChange = output<string[]>();
 
   searchQuery = signal('');
   fridgeMode = signal(false);
+  fridgeMissingLimit = signal(0);
   excludedAlways = signal<Set<string>>(new Set());
   selectedSet = computed(() => new Set(this.selectedIngredients()));
 
   readonly alwaysAvailable = [...ALWAYS_AVAILABLE];
+  readonly missingLimitOptions = [0, 1, 2, 3, 4, 5];
 
   toggleFridgeMode(value: boolean): void {
     this.fridgeMode.set(value);
     this.fridgeModeChange.emit(value);
+    if (!value) {
+      this.fridgeMissingLimit.set(0);
+      this.fridgeMissingLimitChange.emit(0);
+    }
+  }
+
+  setMissingLimit(n: number): void {
+    this.fridgeMissingLimit.set(n);
+    this.fridgeMissingLimitChange.emit(n);
   }
 
   toggleAlways(name: string): void {

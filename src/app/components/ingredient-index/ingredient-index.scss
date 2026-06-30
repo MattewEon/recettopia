@@ -107,6 +107,27 @@
   gap: 4px;
 }
 
+.missing-limit {
+  background: var(--warm);
+  border-radius: 8px;
+  padding: 10px 12px;
+  flex-shrink: 0;
+}
+
+.missing-limit-label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--soft);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.missing-limit-chips {
+  display: flex;
+  gap: 4px;
+}
+
 .chip {
   font-family: 'DM Sans', sans-serif;
   font-size: 0.72rem;
@@ -128,6 +149,12 @@
     border-color: var(--soft);
     color: var(--soft);
     text-decoration: line-through;
+  }
+
+  &.active-limit {
+    background: var(--brown);
+    border-color: var(--brown);
+    color: white;
   }
 }
 

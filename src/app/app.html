@@ -37,6 +37,7 @@
   (clearSelection)="clearIngredients()"
   (close)="closeIngredientIndex()"
   (fridgeModeChange)="fridgeMode.set($event)"
+  (fridgeMissingLimitChange)="fridgeMissingLimit.set($event)"
   (alwaysExcludedChange)="alwaysExcluded.set($event)"
 />
 
@@ -56,6 +57,7 @@
       [activeFilters]="activeFilters()"
       [selectedIngredients]="selectedIngredients()"
       [fridgeMode]="fridgeMode()"
+      [fridgeMissingLimit]="fridgeMissingLimit()"
       [alwaysExcluded]="alwaysExcluded()"
     />
   }

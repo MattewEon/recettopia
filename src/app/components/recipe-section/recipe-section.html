@@ -6,11 +6,26 @@
     <app-intro [intro]="section().intro!" />
   }
 
-  <div class="cards">
-    @for (card of section().cards; track $index) {
-      @if (isCardVisible(card)) {
-        <app-recipe-card [card]="card" [cardId]="'recipe-' + sectionIndex() + '-' + $index" />
+  @if (fridgeGroups(); as groups) {
+    @for (group of groups; track group.missing) {
+      @if (group.missing > 0) {
+        <div class="missing-separator">
+          <span>Il manque {{ group.missing }} ingrédient{{ group.missing > 1 ? 's' : '' }}</span>
+        </div>
       }
+      <div class="cards">
+        @for (card of group.cards; track $index) {
+          <app-recipe-card [card]="card" [cardId]="'recipe-' + sectionIndex() + '-' + $index" />
+        }
+      </div>
     }
-  </div>
+  } @else {
+    <div class="cards">
+      @for (card of section().cards; track $index) {
+        @if (isCardVisible(card)) {
+          <app-recipe-card [card]="card" [cardId]="'recipe-' + sectionIndex() + '-' + $index" />
+        }
+      }
+    </div>
+  }
 }

@@ -23,6 +23,20 @@
         }
       </div>
     </div>
+
+    <div class="missing-limit">
+      <p class="missing-limit-label">Ingrédients manquants autorisés</p>
+      <div class="missing-limit-chips">
+        @for (n of missingLimitOptions; track n) {
+          <button
+            class="chip"
+            [class.active-limit]="fridgeMissingLimit() === n"
+            (click)="setMissingLimit(n)"
+            [attr.aria-pressed]="fridgeMissingLimit() === n"
+          >{{ n }}</button>
+        }
+      </div>
+    </div>
   }
 
   <div class="search-box">

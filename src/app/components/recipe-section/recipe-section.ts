@@ -16,14 +16,52 @@ export class RecipeSectionComponent {
   activeFilters = input<string[]>([]);
   selectedIngredients = input<string[]>([]);
   fridgeMode = input<boolean>(false);
+  fridgeMissingLimit = input<number>(0);
   alwaysExcluded = input<string[]>([]);
 
+  private fridgeSet = computed(() => {
+    const effectiveAlways = new Set([...ALWAYS_AVAILABLE].filter(n => !this.alwaysExcluded().includes(n)));
+    return new Set([...this.selectedIngredients(), ...effectiveAlways]);
+  });
+
+  fridgeGroups = computed((): { missing: number; cards: RecipeCard[] }[] | null => {
+    const fridge = this.fridgeMode();
+    const ingredientFilters = this.selectedIngredients();
+    if (!fridge || ingredientFilters.length === 0) return null;
+
+    const limit = this.fridgeMissingLimit();
+    const labelFilters = this.activeFilters();
+    const fridgeSet = this.fridgeSet();
+    const groups = new Map<number, RecipeCard[]>();
+
+    for (const card of this.section().cards) {
+      const passesLabels =
+        labelFilters.length === 0 || labelFilters.every(f => (card.labels ?? []).includes(f as Label));
+      if (!passesLabels) continue;
+
+      const missing = cardIngredientNames(card).filter(ing => !fridgeSet.has(ing)).length;
+      if (missing <= limit) {
+        if (!groups.has(missing)) groups.set(missing, []);
+        groups.get(missing)!.push(card);
+      }
+    }
+
+    return Array.from(groups.entries())
+      .sort(([a], [b]) => a - b)
+      .map(([missing, cards]) => ({ missing, cards }));
+  });
+
   hasVisibleCards = computed(() => {
+    const groups = this.fridgeGroups();
+    if (groups !== null) return groups.length > 0;
+
     const labelFilters = this.activeFilters();
     const ingredientFilters = this.selectedIngredients();
     const fridge = this.fridgeMode();
     const excluded = this.alwaysExcluded();
-    return this.section().cards.some(card => this.isCardVisible(card, labelFilters, ingredientFilters, fridge, excluded));
+    return this.section().cards.some(card =>
+      this.isCardVisible(card, labelFilters, ingredientFilters, fridge, excluded),
+    );
   });
 
   isCardVisible(
