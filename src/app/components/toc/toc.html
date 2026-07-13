@@ -1,21 +1,46 @@
 <nav class="toc">
   <p class="toc-heading">Sommaire</p>
-  @for (section of sections(); track $index; let si = $index) {
-    <div class="toc-section">
-      <a class="toc-section-label" [href]="'#section-' + si" (click)="linkClicked.emit()">
-        {{ section.label }}
-      </a>
-      <ul class="toc-links">
-        @for (card of section.cards; track $index; let ci = $index) {
-          <li>
-            <a
-              [href]="'#recipe-' + si + '-' + ci"
-              [class.filtered]="isCardFiltered(card)"
-              (click)="isCardFiltered(card) ? onFilteredClick($event, 'recipe-' + si + '-' + ci) : linkClicked.emit()"
-            >{{ card.emoji }} {{ card.title }}</a>
-          </li>
-        }
-      </ul>
-    </div>
+
+  <div class="mode-tabs">
+    <button [class.active]="mode() === 'section'" (click)="setMode('section')">Par section</button>
+    <button [class.active]="mode() === 'alpha'" (click)="setMode('alpha')">A-Z</button>
+  </div>
+
+  @if (mode() === 'section') {
+    @for (section of sections(); track $index; let si = $index) {
+      <div class="toc-section">
+        <a class="toc-section-label" [href]="'#section-' + si" (click)="linkClicked.emit()">
+          {{ section.label }}
+        </a>
+        <ul class="toc-links">
+          @for (card of section.cards; track $index; let ci = $index) {
+            <li>
+              <a
+                [href]="'#recipe-' + si + '-' + ci"
+                [class.filtered]="isCardFiltered(card)"
+                (click)="isCardFiltered(card) ? onFilteredClick($event, 'recipe-' + si + '-' + ci) : linkClicked.emit()"
+              >{{ card.emoji }} {{ card.title }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  } @else {
+    @for (group of alphaGroups(); track group.letter) {
+      <div class="toc-section">
+        <p class="toc-letter">{{ group.letter }}</p>
+        <ul class="toc-links">
+          @for (entry of group.entries; track entry.fragment) {
+            <li>
+              <a
+                [href]="'#' + entry.fragment"
+                [class.filtered]="isCardFiltered(entry.card)"
+                (click)="isCardFiltered(entry.card) ? onFilteredClick($event, entry.fragment) : linkClicked.emit()"
+              >{{ entry.card.emoji }} {{ entry.card.title }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
   }
 </nav>
