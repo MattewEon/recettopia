@@ -1,9 +1,10 @@
-import { Component, input } from '@angular/core';
-import { RecipeCard } from '../../models/recipe.models';
+import { Component, computed, input, signal } from '@angular/core';
+import { RecipeCard, RecipeVersion } from '../../models/recipe.models';
 import { IngredientsGroupComponent } from '../ingredients-group/ingredients-group';
 import { StepsGroupComponent } from '../steps-group/steps-group';
 import { VariantesGroupComponent } from '../variantes-group/variantes-group';
 import { NoteComponent } from '../note/note';
+import { recipeVersions } from '../../utils/recipe.utils';
 
 const LABEL_NAMES: Record<string, string> = {
   'vegetarien': '🌿 Végétarien',
@@ -20,7 +21,21 @@ const LABEL_NAMES: Record<string, string> = {
 })
 export class RecipeCardComponent {
   card = input.required<RecipeCard>();
+  versions = input.required<RecipeVersion[]>();
   cardId = input.required<string>();
+  private selectedVersion = signal<string | null>(null);
+  currentVersion = computed(() => {
+    const availableVersions = this.versions();
+    return (
+      availableVersions.find(version => version.label === this.selectedVersion()) ??
+      availableVersions[0] ??
+      recipeVersions(this.card())[0]
+    );
+  });
+
+  selectVersion(label: string): void {
+    this.selectedVersion.set(label);
+  }
 
   labelName(id: string): string {
     return LABEL_NAMES[id] ?? id;

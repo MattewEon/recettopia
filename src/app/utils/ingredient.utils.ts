@@ -1,4 +1,5 @@
-import { IngredientItem, RecipeCard } from '../models/recipe.models';
+import { Group, IngredientItem, RecipeCard } from '../models/recipe.models';
+import { recipeVersions } from './recipe.utils';
 
 export const ALWAYS_AVAILABLE: ReadonlySet<string> = new Set([
   'Sel',
@@ -13,7 +14,11 @@ export function canonicalIngredient(name: string): string {
 }
 
 export function cardIngredientNames(card: RecipeCard): string[] {
-  return card.groups
+  return [...new Set(recipeVersions(card).flatMap(version => groupIngredientNames(version.groups)))];
+}
+
+export function groupIngredientNames(groups: Group[]): string[] {
+  return groups
     .filter(g => g.type === 'ingredients')
     .flatMap(g => (g.items as IngredientItem[]).map(i => i.key ?? canonicalIngredient(i.name)));
 }

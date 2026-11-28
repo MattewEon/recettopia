@@ -101,6 +101,30 @@
   padding: 24px 28px 32px;
 }
 
+.variant-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+
+  button {
+    border: 1px solid var(--warm);
+    border-radius: 16px;
+    padding: 6px 12px;
+    background: white;
+    color: var(--soft);
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+
+    &.selected {
+      border-color: var(--caramel);
+      background: var(--caramel);
+      color: white;
+    }
+  }
+}
+
 .section-title {
   font-size: 0.62rem;
   font-weight: 500;

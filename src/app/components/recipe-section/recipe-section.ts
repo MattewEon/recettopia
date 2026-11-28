@@ -1,8 +1,9 @@
 import { Component, computed, input } from '@angular/core';
-import { Label, RecipeCard, RecipeSection } from '../../models/recipe.models';
+import { Label, RecipeCard, RecipeSection, RecipeVersion } from '../../models/recipe.models';
 import { RecipeCardComponent } from '../recipe-card/recipe-card';
 import { IntroComponent } from '../intro/intro';
-import { ALWAYS_AVAILABLE, cardIngredientNames } from '../../utils/ingredient.utils';
+import { ALWAYS_AVAILABLE, groupIngredientNames } from '../../utils/ingredient.utils';
+import { recipeVersions } from '../../utils/recipe.utils';
 
 @Component({
   selector: 'app-recipe-section',
@@ -24,6 +25,44 @@ export class RecipeSectionComponent {
     return new Set([...this.selectedIngredients(), ...effectiveAlways]);
   });
 
+  matchingVersions(card: RecipeCard): RecipeVersion[] {
+    return this.versionsMatching(
+      card,
+      this.activeFilters(),
+      this.selectedIngredients(),
+      this.fridgeMode(),
+      this.alwaysExcluded(),
+      this.fridgeMissingLimit(),
+    );
+  }
+
+  private versionsMatching(
+    card: RecipeCard,
+    labelFilters: string[],
+    ingredientFilters: string[],
+    fridge: boolean,
+    alwaysExcluded: string[],
+    missingLimit: number,
+  ): RecipeVersion[] {
+    const effectiveAlways = new Set([...ALWAYS_AVAILABLE].filter(n => !alwaysExcluded.includes(n)));
+    const fridgeSet = new Set([...ingredientFilters, ...effectiveAlways]);
+
+    return recipeVersions(card).filter(version => {
+      const passesLabels =
+        labelFilters.length === 0 || labelFilters.every(f => (version.labels ?? []).includes(f as Label));
+      if (!passesLabels) return false;
+
+      const ingredientNames = groupIngredientNames(version.groups);
+      if (fridge && ingredientFilters.length > 0) {
+        const missing = ingredientNames.filter(ing => !fridgeSet.has(ing)).length;
+        return missing <= missingLimit;
+      }
+
+      const ingredientSet = new Set(ingredientNames);
+      return ingredientFilters.length === 0 || ingredientFilters.every(sel => ingredientSet.has(sel));
+    });
+  }
+
   fridgeGroups = computed((): { missing: number; cards: RecipeCard[] }[] | null => {
     const fridge = this.fridgeMode();
     const ingredientFilters = this.selectedIngredients();
@@ -35,15 +74,21 @@ export class RecipeSectionComponent {
     const groups = new Map<number, RecipeCard[]>();
 
     for (const card of this.section().cards) {
-      const passesLabels =
-        labelFilters.length === 0 || labelFilters.every(f => (card.labels ?? []).includes(f as Label));
-      if (!passesLabels) continue;
+      const versions = this.versionsMatching(
+        card,
+        labelFilters,
+        ingredientFilters,
+        true,
+        this.alwaysExcluded(),
+        limit,
+      );
+      if (versions.length === 0) continue;
 
-      const missing = cardIngredientNames(card).filter(ing => !fridgeSet.has(ing)).length;
-      if (missing <= limit) {
-        if (!groups.has(missing)) groups.set(missing, []);
-        groups.get(missing)!.push(card);
-      }
+      const missing = Math.min(
+        ...versions.map(version => groupIngredientNames(version.groups).filter(ing => !fridgeSet.has(ing)).length),
+      );
+      if (!groups.has(missing)) groups.set(missing, []);
+      groups.get(missing)!.push(card);
     }
 
     return Array.from(groups.entries())
@@ -71,20 +116,13 @@ export class RecipeSectionComponent {
     fridge = this.fridgeMode(),
     alwaysExcluded = this.alwaysExcluded(),
   ): boolean {
-    const passesLabels =
-      labelFilters.length === 0 || labelFilters.every(f => (card.labels ?? []).includes(f as Label));
-
-    let passesIngredients: boolean;
-    if (fridge && ingredientFilters.length > 0) {
-      const effectiveAlways = new Set([...ALWAYS_AVAILABLE].filter(n => !alwaysExcluded.includes(n)));
-      const fridgeSet = new Set([...ingredientFilters, ...effectiveAlways]);
-      passesIngredients = cardIngredientNames(card).every(ing => fridgeSet.has(ing));
-    } else {
-      const ingredientNames = new Set(cardIngredientNames(card));
-      passesIngredients =
-        ingredientFilters.length === 0 || ingredientFilters.every(sel => ingredientNames.has(sel));
-    }
-
-    return passesLabels && passesIngredients;
+    return this.versionsMatching(
+      card,
+      labelFilters,
+      ingredientFilters,
+      fridge,
+      alwaysExcluded,
+      this.fridgeMissingLimit(),
+    ).length > 0;
   }
 }

@@ -1,19 +1,33 @@
 <div class="card" [class]="'card theme-' + card().theme" [id]="cardId()">
   <div class="card-header">
-    <span class="card-emoji">{{ card().emoji }}</span>
-    <div class="card-tag">{{ card().tag }}</div>
+    <span class="card-emoji">{{ currentVersion().emoji }}</span>
+    <div class="card-tag">{{ currentVersion().tag }}</div>
     <h2 class="card-title"><a [href]="'#' + cardId()">{{ card().title }}</a></h2>
-    <p class="card-desc">{{ card().desc }}</p>
-    @if (card().labels?.length) {
+    <p class="card-desc">{{ currentVersion().desc }}</p>
+    @if (currentVersion().labels?.length) {
       <div class="card-labels">
-        @for (label of card().labels!; track label) {
+        @for (label of currentVersion().labels!; track label) {
           <span class="card-label" [class]="'card-label label-' + label">{{ labelName(label) }}</span>
         }
       </div>
     }
   </div>
   <div class="card-body">
-    @for (group of card().groups; track $index) {
+    @if (card().alternatives?.length && versions().length > 0) {
+      <div class="variant-selector" role="group" aria-label="Choisir une version">
+        @for (version of versions(); track version.label) {
+          <button
+            type="button"
+            [class.selected]="currentVersion().label === version.label"
+            [attr.aria-pressed]="currentVersion().label === version.label"
+            (click)="selectVersion(version.label)"
+          >
+            {{ version.label }}
+          </button>
+        }
+      </div>
+    }
+    @for (group of currentVersion().groups; track $index) {
       @switch (group.type) {
         @case ('ingredients') {
           <app-ingredients-group [group]="group" />
@@ -26,7 +40,7 @@
         }
       }
     }
-    @for (note of card().notes ?? []; track $index) {
+    @for (note of currentVersion().notes ?? []; track $index) {
       <app-note [note]="note" />
     }
   </div>

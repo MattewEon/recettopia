@@ -740,7 +740,7 @@ const RIZ_CREMEUX_CHAMPIGNONS: RecipeCard = recipe({
   tag: 'Facile · 30 min · Pour 2',
   title: 'Riz crémeux aux champignons',
   desc: 'Crémeux · Champignons dorés & parmesan',
-  labels: ['vegetarien'],
+  labels: ['vegetarien', 'sans-gluten'],
   groups: [
     ingredients([
       ['Riz (basmati ou riz long)', '160 g'],

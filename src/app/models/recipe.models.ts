@@ -47,6 +47,26 @@ export interface RecipeNote {
   text: string;
 }
 
+export interface RecipeAlternative {
+  label: string;
+  emoji?: string;
+  tag?: string;
+  desc?: string;
+  labels?: Label[];
+  groups: Group[];
+  notes?: RecipeNote[];
+}
+
+export interface RecipeVersion {
+  label: string;
+  emoji: string;
+  tag: string;
+  desc: string;
+  labels?: Label[];
+  groups: Group[];
+  notes?: RecipeNote[];
+}
+
 export interface RecipeCard {
   theme: Theme;
   emoji: string;
@@ -59,6 +79,8 @@ export interface RecipeCard {
   groups: Group[];
 
   notes?: RecipeNote[];
+  variantLabel?: string;
+  alternatives?: RecipeAlternative[];
 }
 
 export interface IntroItem {
