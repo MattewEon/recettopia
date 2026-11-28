@@ -734,6 +734,48 @@ const RISOTTO_CURRY_COCO: RecipeCard = recipe({
     ]),
   ],
 });
+const RIZ_CREMEUX_CHAMPIGNONS: RecipeCard = recipe({
+  theme: 'gold',
+  emoji: '🍄',
+  tag: 'Facile · 30 min · Pour 2',
+  title: 'Riz crémeux aux champignons',
+  desc: 'Crémeux · Champignons dorés & parmesan',
+  labels: ['vegetarien'],
+  groups: [
+    ingredients([
+      ['Riz (basmati ou riz long)', '160 g'],
+      ['Champignons de Paris', '250 g'],
+      ['Crème fraîche liquide entière', '20 cl'],
+      ['Échalote', '1'],
+      ['Ail', '1 gousse'],
+      ['Parmesan râpé', '30 g'],
+      ['Beurre', '1 noix'],
+      ["Huile d'olive", 'un peu'],
+      ['Sel', 'q.s.'],
+      ['Poivre', 'q.s.'],
+      ['Persil frais (facultatif)', 'q.s.'],
+      ['Jus de citron', 'un peu'],
+    ]),
+    steps([
+      [
+        'Champignons',
+        "Émincer les champignons. Faire fondre le beurre avec un filet d'huile d'olive dans une grande poêle. Ajouter les champignons et les faire dorer à feu moyen-vif. Ajouter l'échalote finement émincée et l'ail haché, puis cuire encore 2 min.",
+      ],
+      [
+        'Riz',
+        "Faire cuire le riz séparément dans de l'eau salée. L'égoutter une fois cuit, en conservant éventuellement une petite louche d'eau de cuisson.",
+      ],
+      [
+        'Sauce crémeuse',
+        'Verser la crème dans la poêle avec les champignons et ajouter le parmesan. Poivrer généreusement, ajuster le sel et laisser réduire doucement 3 à 5 min. Si la sauce est trop épaisse, ajouter un peu d’eau de cuisson du riz.',
+      ],
+      [
+        'Mélanger',
+        'Incorporer le riz dans la poêle et mélanger délicatement pour bien enrober chaque grain. Laisser mijoter 1 à 2 min, puis terminer avec un peu de jus de citron et du persil frais.',
+      ],
+    ]),
+  ],
+});
 const NOODLES_CREMEUSES_CREVETTES: RecipeCard = recipe({
   theme: 'gold',
   emoji: '🍜',
@@ -978,6 +1020,7 @@ export const ENTREES_PLATS: RecipeSection = {
     CURRY_PATATES_POISSON,
     CURRY_HARICOTS_ROUGES_COCO,
     RISOTTO_CURRY_COCO,
+    RIZ_CREMEUX_CHAMPIGNONS,
     NOODLES_CREMEUSES_CREVETTES,
     RAMEN_CURRY_ROUGE_COCO,
     PARMENTIER_BUTTERNUT,
